@@ -1,0 +1,74 @@
+
+name: Test FaturChain Genesis Generator
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-genesis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download Besu
+        run: |
+          BESU_VERSION=25.12.0
+          curl -fL \
+            "https://github.com/hyperledger/besu/releases/download/${BESU_VERSION}/besu-${BESU_VERSION}.tar.gz" \
+            -o besu.tar.gz
+          mkdir besu
+          tar -xzf besu.tar.gz -C besu --strip-components=1
+
+      - name: Generate temporary genesis
+        run: |
+          mkdir -p /tmp/faturchain-output
+
+          besu/bin/besu operator generate-blockchain-config \
+            --config-file=config/qbftConfigFile.json \
+            --to=/tmp/faturchain-output \
+            --private-key-file-name=key
+
+      - name: Validate generated genesis
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          output = Path("/tmp/faturchain-output")
+          genesis_file = output / "genesis.json"
+          keys_dir = output / "keys"
+
+          assert genesis_file.is_file(), "Genesis file missing"
+
+          with genesis_file.open() as f:
+              genesis = json.load(f)
+
+          assert genesis["config"]["chainId"] == 7777
+          assert "qbft" in genesis["config"]
+          assert "extraData" in genesis
+
+          validators = [
+              p for p in keys_dir.iterdir() if p.is_dir()
+          ]
+
+          assert len(validators) == 4, "Expected 4 validators"
+
+          for validator in validators:
+              assert (validator / "key").is_file()
+              assert (validator / "key.pub").is_file()
+
+          print("Genesis validation passed!")
+          print("Chain ID: 7777")
+          print("Validators: 4")
+          PY
