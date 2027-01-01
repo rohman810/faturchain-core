@@ -1,0 +1,27 @@
+# Private keys and wallet secrets
+*.key
+*.pem
+*.keystore
+*.p12
+*.jks
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Validator data
+data/
+database/
+node-data/
+node-keys/
+
+# Logs and temporary files
+*.log
+*.tmp
+.DS_Store
+
+# Build outputs
+build/
+dist/
+target/
