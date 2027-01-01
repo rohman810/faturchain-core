@@ -1,0 +1,43 @@
+name: Check FaturChain Validator Security
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-security:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate validator security
+        run: |
+          python - <<'PY'
+          import json
+
+          with open("config/validator-security.json") as f:
+              config = json.load(f)
+
+          assert config["network"] == "FaturChain"
+          assert config["chainId"] == 7777
+          assert config["consensus"] == "QBFT"
+          assert config["validatorCount"] == 4
+
+          security = config["security"]
+
+          assert security["uniqueKeysRequired"] is True
+          assert security["privateKeysInRepository"] is False
+          assert security["persistentInfrastructureRequired"] is True
+
+          print("FaturChain validator security validation passed!")
+          PY
