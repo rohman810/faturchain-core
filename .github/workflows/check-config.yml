@@ -1,0 +1,20 @@
+name: Check FaturChain Configuration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate-config:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate QBFT JSON
+        run: python -m json.tool config/qbftConfigFile.json > /dev/null
