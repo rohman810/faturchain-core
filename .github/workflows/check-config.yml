@@ -1,3 +1,4 @@
+
 name: Check FaturChain Configuration
 
 on:
@@ -31,8 +32,17 @@ jobs:
 
           assert config["chainId"] == 7777, "Wrong Chain ID"
           assert qbft["blockperiodseconds"] == 2, "Wrong block time"
+          assert qbft["epochlength"] == 30000, "Wrong epoch length"
+          assert qbft["requesttimeoutseconds"] == 4, "Wrong request timeout"
+
           assert nodes["generate"] is True, "Node generation must be enabled"
           assert nodes["count"] >= 4, "Minimum 4 validators required"
 
-          print("FaturChain configuration validation passed!")
+          mix_hash = genesis["mixHash"]
+          assert mix_hash.startswith("0x"), "Invalid mixHash prefix"
+          assert len(mix_hash) == 66, "Invalid mixHash length"
+
+          assert genesis["alloc"] == {}, "Unexpected genesis allocations"
+
+          print("FaturChain QBFT configuration validation passed!")
           PY
