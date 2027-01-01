@@ -1,0 +1,11 @@
+{
+  "network": "FaturChain",
+  "chainId": 7777,
+  "consensus": "QBFT",
+  "validatorCount": 4,
+  "security": {
+    "uniqueKeysRequired": true,
+    "privateKeysInRepository": false,
+    "persistentInfrastructureRequired": true
+  }
+}
