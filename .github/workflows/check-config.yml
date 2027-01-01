@@ -16,5 +16,23 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Validate QBFT JSON
-        run: python -m json.tool config/qbftConfigFile.json > /dev/null
+      - name: Validate QBFT configuration
+        run: |
+          python - <<'PY'
+          import json
+
+          with open("config/qbftConfigFile.json") as f:
+              data = json.load(f)
+
+          genesis = data["genesis"]
+          config = genesis["config"]
+          qbft = config["qbft"]
+          nodes = data["blockchain"]["nodes"]
+
+          assert config["chainId"] == 7777, "Wrong Chain ID"
+          assert qbft["blockperiodseconds"] == 2, "Wrong block time"
+          assert nodes["generate"] is True, "Node generation must be enabled"
+          assert nodes["count"] >= 4, "Minimum 4 validators required"
+
+          print("FaturChain configuration validation passed!")
+          PY
